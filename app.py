@@ -1,6 +1,5 @@
 import time
 import random
-import os
 from datetime import datetime
 from dotenv import load_dotenv
 
@@ -26,7 +25,7 @@ def main():
             for job in jobs:
                 job_id, departure_station, arrival_station, departure_date, train_number, destinatar = job
                 
-                # Validare dată expirată
+                # Expired date validation
                 try:
                     data_tren_obiect = datetime.strptime(departure_date, "%d.%m.%Y").date()
                     if data_tren_obiect < datetime.now().date():
@@ -34,7 +33,7 @@ def main():
                         mark_job_done(job_id)
                         continue
                 except ValueError:
-                    pass # Ignorăm eroarea dacă formatul e cumva corupt
+                    pass # Ignore the error if the format is somehow corrupted
                 
                 print(f"\n--- Verificare Job #{job_id}: {train_number} pe ruta {departure_station} - {arrival_station} [{departure_date}] ---")
                 

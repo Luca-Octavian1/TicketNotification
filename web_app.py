@@ -5,7 +5,7 @@ import re
 import time
 from st_keyup import st_keyup
 
-# Configurări inițiale
+# Initial configuration
 init_db()
 st.set_page_config(page_title="CFR Seat Notifier", page_icon="🚆")
 
@@ -22,10 +22,10 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# --- SISTEMUL DE LOGIN ---
+# --- LOGIN SISTEM ---
 PAROLA = st.secrets["PAROLA_ADMIN"]
 
-# Inițializăm variabilele de stare dacă nu există
+# Initializing state variables
 if "logat" not in st.session_state:
     st.session_state.logat = False
 if "incercari" not in st.session_state:
@@ -35,18 +35,18 @@ if "lockout_time" not in st.session_state:
 if "job_lansat" not in st.session_state:
     st.session_state.job_lansat = False
 
-# Dacă nu suntem logați, afișăm doar ecranul de parolă
+# If not logged in, display only the password screen
 if not st.session_state.logat:
     st.title("🔒 Autentificare necesară")
     
-    # Verificăm dacă utilizatorul este blocat
+    # Check if the user is locked out
     if st.session_state.lockout_time:
         if datetime.now() < st.session_state.lockout_time:
             ramas = int((st.session_state.lockout_time - datetime.now()).total_seconds())
             st.error(f"Prea multe încercări greșite! Te rugăm să aștepți {ramas} secunde.")
             st.stop()
         else:
-            # Resetează blocajul după ce expiră timpul
+            # Reset lockout after the time expires
             st.session_state.incercari = 0
             st.session_state.lockout_time = None
             
@@ -58,7 +58,7 @@ if not st.session_state.logat:
             if parola_introdusa == PAROLA:
                 st.session_state.incercari = 0
                 st.session_state.logat = True
-                st.rerun()  # Reîncărcăm pagina pentru a afișa aplicația
+                st.rerun()  # Reload the page to display the app
             else:
                 time.sleep(1.5) # Anti brute-force delay
                 st.session_state.incercari += 1
@@ -70,7 +70,7 @@ if not st.session_state.logat:
                     incercari_ramase = 3 - st.session_state.incercari
                     st.error(f"Parolă incorectă. Încercări rămase: {incercari_ramase}")
 
-# Dacă suntem logați, rulăm aplicația principală
+# If logged in, run the main application
 else:
     if st.sidebar.button("Ieșire (Logout)"):
         st.session_state.logat = False
@@ -81,7 +81,7 @@ else:
 
     orase = ["Bacau", "Bucuresti-Nord", "Constanta", "Cluj-Napoca", "Ploiesti-Sud", "Valenii-de-Munte"]
 
-    # Variabile pentru interschimbarea stațiilor
+    # Variables for swapping stations
     if "statie_plecare" not in st.session_state:
         st.session_state.statie_plecare = orase[1]
     if "statie_sosire" not in st.session_state:
@@ -104,7 +104,7 @@ else:
         sosire = st.selectbox("Stație Sosire", options=orase, index=orase.index(st.session_state.statie_sosire))
         numar_tren = st.text_input("Număr Tren (ex: 1657)", help="Doar cifrele, fără IR/IC")
         
-    # Sincronizare cu starea internă
+    # Sync with internal state
     st.session_state.statie_plecare = plecare
     st.session_state.statie_sosire = sosire
     
@@ -116,7 +116,7 @@ else:
         if not email_valid:
             st.warning("⚠️ Formatul adresei de email pare invalid.")
     
-    st.write("") # Spațiu
+    st.write("") # Spacer
     
     col_btn1, col_btn2, col_btn3 = st.columns([1, 2, 1])
     with col_btn2:
